@@ -66,3 +66,14 @@ The signup page currently relies on the existing application/invitation flow. Th
 - The game-server and rendering components are not confirmed operational.
 - Avatar rendering and the supplied custom avatar/hair assets still need integration and testing.
 - Do not expose local configuration files, credentials, signing keys, or session secrets.
+
+## Windows launcher
+
+A Windows desktop launcher project is available in `ReluxLauncher/`. The GitHub Actions workflow publishes a self-contained `ReluxLauncher.exe` as the `ReluxLauncher-windows-x64` workflow artifact when the workflow runs successfully.
+
+1. Download and extract the repository.
+2. Download the `ReluxLauncher-windows-x64` artifact from the repository's Actions run.
+3. Run `ReluxLauncher.exe` and select the extracted Relux repository folder (the folder containing `run.bat`).
+4. Select **Start RELUX**. The launcher starts the existing frontend/API startup script and opens the local frontend address.
+
+The launcher is a startup helper, not a game client or installer. It does not install PostgreSQL/Redis, configure credentials, or make multiplayer game servers operational. Those services must be configured separately.
