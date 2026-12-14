@@ -32,7 +32,9 @@ export const getBaseUrl2 = (str) => {
  * @returns {string}
  */
 export const getUrlWithProxy = (url) => {
-    if (config.publicRuntimeConfig.backend.proxyEnabled)
+    // Use the same-origin Next.js proxy in browsers so the backend session
+    // cookie can be set and sent even when the API uses a different port.
+    if (typeof window !== 'undefined' && config.publicRuntimeConfig.backend.proxyEnabled)
         return '/api/proxy?url=' + encodeURIComponent(url);
     return url;
 }
