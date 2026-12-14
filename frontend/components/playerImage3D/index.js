@@ -11,11 +11,24 @@ const scriptFiles = [
   "/js/3d/three-r137/RobloxOrbitControls.js",
 ];
 
+const isScriptReady = (src) => {
+  if (!window.THREE) return false;
+  if (src.endsWith("/three.js")) return true;
+  if (src.endsWith("/MTLLoaderr.js")) return typeof window.THREE.MTLLoader === "function";
+  if (src.endsWith("/OBJLoaderr.js")) return typeof window.THREE.OBJLoader === "function";
+  if (src.endsWith("/RobloxOrbitControls.js")) return typeof window.THREE.OrbitControls === "function";
+  return false;
+};
+
 const loadScript = (src) => new Promise((resolve, reject) => {
+  if (isScriptReady(src)) return resolve();
   const existing = document.querySelector('script[data-relux3d="' + src + '"]');
   if (existing?.dataset.loaded === "true") return resolve();
   const script = existing || document.createElement("script");
-  const done = () => { script.dataset.loaded = "true"; resolve(); };
+  const done = () => {
+    script.dataset.loaded = "true";
+    resolve();
+  };
   const fail = () => reject(new Error("Could not load " + src));
   script.addEventListener("load", done, { once: true });
   script.addEventListener("error", fail, { once: true });
