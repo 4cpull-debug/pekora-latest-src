@@ -12,7 +12,7 @@ const scriptFiles = [
 ];
 
 const loadScript = (src) => new Promise((resolve, reject) => {
-  const existing = document.querySelector('script[data-relux-3d="' + src + '"]');
+  const existing = document.querySelector('script[data-relux3d="' + src + '"]');
   if (existing?.dataset.loaded === "true") return resolve();
   const script = existing || document.createElement("script");
   const done = () => { script.dataset.loaded = "true"; resolve(); };
