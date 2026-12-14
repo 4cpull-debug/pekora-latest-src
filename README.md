@@ -26,7 +26,7 @@ Relux is a community revival project built from this codebase. This repository i
 2. Configure PostgreSQL and Redis. Create the database and credentials required by the website.
 3. In `Roblox/Roblox.Website/`, copy `appsettings.example.json` to `appsettings.json` (if the example file is present) and fill in the database, Redis, asset paths, and other required settings. Never commit secrets or production credentials.
 4. In `frontend/`, run `run.bat`. On first launch it copies `config.example.json` to `config.json` and installs npm dependencies if needed.
-5. Edit `frontend/config.json` to match your local website/API address and deployment configuration. The example uses localhost defaults; adjust ports if your API listens elsewhere.
+5. Edit `frontend/config.json` to match your local website/API address and deployment configuration. The example uses localhost defaults; adjust ports if your API listens elsewhere. Keep `proxyEnabled` set to `true` for browser access so the Next.js same-origin proxy can forward the backend session cookie when the API runs on a different port.
 6. In a separate terminal, start the website API:
    ```bat
    cd Roblox\Roblox.Website
