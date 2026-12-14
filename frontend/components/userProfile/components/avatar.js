@@ -101,32 +101,6 @@ const Avatar = props => {
         setAssetPages(Math.ceil(avatarAssets.length / assetsLimit));
     }, [userId]);
     
-    useEffect(async () => {
-        if (thumbType === 1 && !store?.userAv3D?.camera) {
-            await thumb3D.Stop();
-            feedback.addFeedback("3D Render not available, please try again later", FeedbackType.ERROR);
-            setThumbType(0);
-            return;
-        }
-        
-        if (thumbType !== 1) {
-            await thumb3D.Stop();
-        } else if (thumbType === 1 && !thumb3D.isLoadingThumbnail) {
-            await thumb3D.LoadThumbnail(store.userAv3D, canvasParentRef.current, set3DReady);
-        }
-    }, [thumbType, store.userId, userId]);
-    
-    useEffect(() => {
-        if (typeof THREE !== "undefined" && thumb3D.scene === null) {
-            thumb3D.Init(300);
-        }
-        return () => {
-            thumb3D.Dispose();
-            setThumb3D(new Thumbnail3DHandler());
-            setThumbType(0);
-        };
-    }, [store.userId]);
-    
     return <div className='flex marginStuff'>
         <div className='col-12'>
             <Subtitle>Currently Wearing</Subtitle>
