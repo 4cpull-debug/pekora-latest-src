@@ -35,6 +35,11 @@
                 <form method="post">
                     <input disabled="@Model.signupDisabled" type="text" placeholder="Username" name="username" class="form-control mb-1"/>
                     <input disabled="@Model.signupDisabled" type="password" placeholder="Password" name="password" class="form-control mb-1"/>
+                    <label for="gender" class="form-label mt-2">Avatar style</label>
+                    <select disabled="@Model.signupDisabled" id="gender" name="gender" class="form-select mb-1">
+                        <option value="girl" selected="@(Model.gender == "girl")">Girl</option>
+                        <option value="boy" selected="@(Model.gender == "boy")">Boy</option>
+                    </select>
                     @Html.AntiForgeryToken()
                     <input disabled="@Model.signupDisabled" class="btn btn-primary mt-2" type="submit" value="Sign Up" id="signup-submit"/>
                 </form>
