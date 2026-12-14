@@ -67,6 +67,7 @@ const LoginArea = () => {
     const s = useStyles();
     const usernameRef = useRef(null);
     const passwordRef = useRef(null);
+    const totpRef = useRef(null);
     const [locked, setLocked] = useState(false);
     const [feedback, setFeedback] = useState(null);
 
@@ -75,13 +76,14 @@ const LoginArea = () => {
         setFeedback(null);
         const username = usernameRef.current?.value?.trim();
         const password = passwordRef.current?.value;
+        const totpCode = totpRef.current?.value?.trim();
         if (!username || !password) {
             setFeedback("Enter your username and password.");
             return;
         }
 
         setLocked(true);
-        login({ username, password })
+        login({ username, password, totpCode })
             .then(() => {
                 window.location.href = "/home";
             })
@@ -125,6 +127,20 @@ const LoginArea = () => {
                     autoComplete="current-password"
                     className={s.input}
                     ref={passwordRef}
+                    onKeyDown={handleEnter}
+                />
+            </div>
+            <div className={s.field}>
+                <label className={s.label} htmlFor="relux-totp">Authenticator code (if enabled)</label>
+                <input
+                    id="relux-totp"
+                    disabled={locked}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    className={s.input}
+                    ref={totpRef}
                     onKeyDown={handleEnter}
                 />
             </div>
