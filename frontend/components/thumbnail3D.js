@@ -19,6 +19,7 @@ export class Thumbnail3DHandler {
     orbitControls = null;
     directionalLight = null;
     isStopping = false;
+    animationFrameId = null;
     
     constructor() {
     }
@@ -42,21 +43,21 @@ export class Thumbnail3DHandler {
     
     // Starts the animation loop
     Run = () => {
-        if (this.isStopping) {
-            if (this.set3DReady) this.set3DReady(false);
-            if (this.canvasParent && this.canvasParent.contains(this.renderer.domElement)) this.canvasParent.removeChild(this.renderer.domElement);
-            this.isStopping = false;
-            return;
-        }
-        
+        if (this.isStopping || !this.renderer || !this.scene || !this.camera) return;
         this.orbitControls?.update();
-        this.renderer?.render(this.scene, this.camera);
-        requestAnimationFrame(this.Run);
+        this.renderer.render(this.scene, this.camera);
+        this.animationFrameId = requestAnimationFrame(this.Run);
     }
     
     async Stop() {
         this.isStopping = true;
-        if (this.canvasParent && this.canvasParent.contains(this.renderer.domElement)) this.canvasParent.removeChild(this.renderer.domElement);
+        if (this.animationFrameId !== null) {
+            cancelAnimationFrame(this.animationFrameId);
+            this.animationFrameId = null;
+        }
+        if (this.renderer?.domElement && this.canvasParent?.contains(this.renderer.domElement)) {
+            this.canvasParent.removeChild(this.renderer.domElement);
+        }
         if (this.set3DReady) this.set3DReady(false);
         this.isLoadingThumbnail = false;
     }
@@ -70,6 +71,7 @@ export class Thumbnail3DHandler {
     async LoadThumbnail(thumbJson, canvasParent, set3DReady) {
         await this.Stop();
         if (!this.scene) this.Init();
+        this.isStopping = false;
         set3DReady(false);
         this.isLoadingThumbnail = true;
         this.set3DReady = set3DReady;
@@ -111,6 +113,11 @@ export class Thumbnail3DHandler {
         return new Promise((resolve, reject) => {
             const fail = (error) => {
                 this.isLoadingThumbnail = false;
+                this.isStopping = true;
+                if (this.animationFrameId !== null) {
+                    cancelAnimationFrame(this.animationFrameId);
+                    this.animationFrameId = null;
+                }
                 set3DReady(false);
                 reject(error instanceof Error ? error : new Error("3D avatar model failed to load."));
             };
@@ -153,33 +160,45 @@ export class Thumbnail3DHandler {
     
     // Clears and disposes of everything in this instancer
     Dispose() {
-        if (this.canvasParent && this.canvasParent.contains(this.renderer.domElement)) this.canvasParent.removeChild(this.renderer.domElement);
-        if (this.directionalLight) this.scene.remove(this.directionalLight);
+        this.isStopping = true;
+        if (this.animationFrameId !== null) {
+            cancelAnimationFrame(this.animationFrameId);
+            this.animationFrameId = null;
+        }
+        if (this.renderer?.domElement && this.canvasParent?.contains(this.renderer.domElement)) {
+            this.canvasParent.removeChild(this.renderer.domElement);
+        }
+        if (this.directionalLight && this.scene) this.scene.remove(this.directionalLight);
         if (this.orbitControls) this.orbitControls.dispose();
-        if (this.camera) this.camera.clear();
-        if (this.renderer) this.renderer.dispose();
         if (this.scene) {
             const markedForRemoval = [];
             this.scene.traverse(object => {
                 if (!object.isMesh) return;
-                
                 if (object.geometry) object.geometry.dispose();
                 if (object.material) {
-                    if (Array.isArray(object.material)) {
-                        object.material.forEach(material => material.dispose());
-                    } else {
-                        object.material.dispose();
-                    }
-                    if (object.material?.map) object.material.map.dispose();
+                    const materials = Array.isArray(object.material) ? object.material : [object.material];
+                    materials.forEach(material => {
+                        material.map?.dispose();
+                        material.dispose();
+                    });
                 }
                 markedForRemoval.push(object);
             });
             for (const mesh of markedForRemoval) {
                 if (mesh.parent) mesh.parent.remove(mesh);
             }
-            this.scene.dispose();
         }
+        if (this.camera) this.camera.clear();
+        if (this.renderer) this.renderer.dispose();
         if (this.set3DReady) this.set3DReady(false);
         this.isLoadingThumbnail = false;
+        this.renderer = null;
+        this.camera = null;
+        this.scene = null;
+        this.canvasParent = null;
+        this.orbitControls = null;
+        this.directionalLight = null;
+        this.thumbJson = null;
+        this.set3DReady = null;
     }
 }
