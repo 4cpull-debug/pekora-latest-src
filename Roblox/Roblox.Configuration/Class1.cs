@@ -77,6 +77,11 @@ public static class Configuration
             _SignupAssetIds = value;
         }
     }
+
+    // Optional gender-specific starter assets. Empty lists fall back to SignupAssetIds
+    // so existing deployments keep their current signup appearance.
+    public static IEnumerable<long> SignupGirlAssetIds { get; set; } = Array.Empty<long>();
+    public static IEnumerable<long> SignupBoyAssetIds { get; set; } = Array.Empty<long>();
     private static IEnumerable<long>? _SignupAvatarAssetIds { get; set; }
 
     public static IEnumerable<long> SignupAvatarAssetIds
