@@ -368,8 +368,10 @@ namespace Roblox.Website.Controllers
             // will be removed later this is just a hack to get the website to work :sob:
             HttpContext.Response.Cookies.Append(Middleware.SessionMiddleware.CookieName, sessionCookie, new CookieOptions()
             {
-                Domain = ".pekora.zip",
-                Secure = false,
+                // Use a host-only cookie so local Relux installs and custom domains can authenticate.
+                // HTTPS deployments receive Secure cookies; localhost HTTP development remains usable.
+                Secure = HttpContext.Request.IsHttps,
+                HttpOnly = true,
                 Expires = DateTimeOffset.Now.Add(TimeSpan.FromDays(364)),
                 IsEssential = true,
                 Path = "/",
