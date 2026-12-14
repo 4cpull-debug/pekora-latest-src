@@ -77,3 +77,14 @@ A Windows desktop launcher project is available in `ReluxLauncher/`. The GitHub 
 4. Select **Start RELUX**. The launcher starts the existing frontend/API startup script and opens the local frontend address.
 
 The launcher is a startup helper, not a game client or installer. It does not install PostgreSQL/Redis, configure credentials, or make multiplayer game servers operational. Those services must be configured separately.
+
+### Gender-specific signup avatar configuration
+
+The signup flow accepts exactly **Girl** and **Boy**. To give each choice its own starting outfit, configure these optional numeric asset-ID lists in the website's configuration:
+
+- `SignupGirlAssetIds`: catalog assets assigned to Girl accounts.
+- `SignupBoyAssetIds`: catalog assets assigned to Boy accounts.
+- `SignupGirlAvatarAssetIds`: assets passed to the avatar renderer for Girl accounts.
+- `SignupBoyAvatarAssetIds`: assets passed to the avatar renderer for Boy accounts.
+
+If a gender-specific list is empty or omitted, the existing `SignupAssetIds` / `SignupAvatarAssetIds` list is used as a backwards-compatible fallback. No catalog IDs are bundled by default; configure IDs for assets you are authorized to use. Existing body colors are unchanged until Relux has confirmed body-color presets for each style.
