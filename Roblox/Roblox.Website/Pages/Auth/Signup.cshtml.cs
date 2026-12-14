@@ -28,6 +28,8 @@ public class Signup : RobloxPageModel
     public string username { get; set; }
     [BindProperty]
     public string password { get; set; }
+    [BindProperty]
+    public string gender { get; set; } = "girl";
     [BindProperty(SupportsGet = true)]
     public string? applicationId { get; set; }
     [BindProperty(SupportsGet = true)]
@@ -201,6 +203,12 @@ public class Signup : RobloxPageModel
             return Page();
         }
 
+        if (gender != "girl" && gender != "boy")
+        {
+            errorMessage = "Please choose girl or boy.";
+            return new PageResult();
+        }
+
         var passwordValid = services.users.IsPasswordValid(password);
         if (!passwordValid)
         {
@@ -226,7 +234,7 @@ public class Signup : RobloxPageModel
         try
         {
             createdUser =
-                await services.users.CreateUser(username, password, Gender.Unknown);
+                await services.users.CreateUser(username, password, gender == "girl" ? Gender.Female : Gender.Male);
         }
         catch (Exception)
         {
