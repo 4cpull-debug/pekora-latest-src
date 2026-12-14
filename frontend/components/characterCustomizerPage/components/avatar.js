@@ -2,7 +2,7 @@ import { createUseStyles } from "react-jss";
 import CharacterCustomizationStore from "../../../stores/characterPage";
 import useButtonStyles from "../../../styles/buttonStyles";
 import ActionButton from "../../actionButton";
-import PlayerImage from "../../playerImage";
+import PlayerImage3D from "../../playerImage3D";
 
 const useMyAvatarStyles = createUseStyles({
   header: {
@@ -27,7 +27,7 @@ const MyAvatar = props => {
       <h2 className={s.header}>Avatar</h2>
     </div>
     <div className='col-12'>
-      {characterStore.isRendering ? <p>Loading...</p> : <PlayerImage url={characterStore.thumbnail} id={characterStore.userId}/>}
+      {characterStore.isRendering ? <p>Loading...</p> : <PlayerImage3D fallbackUrl={characterStore.thumbnail} userId={characterStore.userId} />}
       <div className={s.renderButtonWrapper}>
         {characterStore.isModified && <ActionButton disabled={characterStore.isRendering} label='Save Changes' className={s.renderButton + ' ' + buttonStyles.continueButton} onClick={() => {
           characterStore.requestRender(false);
