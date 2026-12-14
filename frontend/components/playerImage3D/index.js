@@ -1,0 +1,80 @@
+import { useEffect, useRef, useState } from "react";
+import PlayerImage from "../playerImage";
+import { multiGetUserThumbnails3D } from "../../services/thumbnails";
+import { getBaseUrl } from "../../lib/request";
+import { Thumbnail3DHandler } from "../thumbnail3D";
+
+const scriptFiles = [
+  "/js/3d/three-r137/three.js",
+  "/js/3d/three-r137/MTLLoaderr.js",
+  "/js/3d/three-r137/OBJLoaderr.js",
+  "/js/3d/three-r137/RobloxOrbitControls.js",
+];
+
+const loadScript = (src) => new Promise((resolve, reject) => {
+  const existing = document.querySelector('script[data-relux-3d="' + src + '"]');
+  if (existing?.dataset.loaded === "true") return resolve();
+  const script = existing || document.createElement("script");
+  const done = () => { script.dataset.loaded = "true"; resolve(); };
+  const fail = () => reject(new Error("Could not load " + src));
+  script.addEventListener("load", done, { once: true });
+  script.addEventListener("error", fail, { once: true });
+  if (!existing) {
+    script.src = src;
+    script.async = false;
+    script.dataset.relux3d = src;
+    document.head.appendChild(script);
+  }
+});
+
+const PlayerImage3D = ({ userId, fallbackUrl, name }) => {
+  const hostRef = useRef(null);
+  const handlerRef = useRef(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const host = hostRef.current;
+
+    const renderAvatar = async () => {
+      if (!userId || !host) return;
+      try {
+        for (const src of scriptFiles) await loadScript(src);
+        if (cancelled || !window.THREE) return;
+
+        const entries = await multiGetUserThumbnails3D({ userIds: [userId], size: "420x420", format: "png" });
+        const entry = entries?.find(item => Number(item.targetId) === Number(userId) && item.imageUrl);
+        if (!entry?.imageUrl) return;
+
+        const response = await fetch(entry.imageUrl.startsWith("http") ? entry.imageUrl : getBaseUrl() + entry.imageUrl);
+        if (!response.ok) throw new Error("3D avatar data could not be loaded");
+        const thumbnailData = await response.json();
+        if (cancelled) return;
+
+        const handler = new Thumbnail3DHandler();
+        handlerRef.current = handler;
+        await handler.LoadThumbnail(thumbnailData, host, (value) => {
+          if (!cancelled) setReady(value);
+        });
+      } catch (error) {
+        console.warn("Relux 3D avatar preview unavailable; showing the standard avatar image.", error);
+      }
+    };
+
+    renderAvatar();
+    return () => {
+      cancelled = true;
+      if (handlerRef.current) {
+        handlerRef.current.Dispose();
+        handlerRef.current = null;
+      }
+    };
+  }, [userId]);
+
+  return <div style={{ width: "100%", maxWidth: 420, minHeight: 352, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
+    {!ready && <div style={{ width: "100%" }}><PlayerImage url={fallbackUrl} id={userId} name={name} /></div>}
+    <div ref={hostRef} aria-label="3D avatar preview" style={{ width: 352, height: 352, maxWidth: "100%", display: ready ? "block" : "none" }} />
+  </div>;
+};
+
+export default PlayerImage3D;
