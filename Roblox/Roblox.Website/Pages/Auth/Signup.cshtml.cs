@@ -263,7 +263,9 @@ public class Signup : RobloxPageModel
         });
         HttpContext.Response.Cookies.Append(Middleware.SessionMiddleware.CookieName, sessionCookie, new CookieOptions()
         {
-            Secure = true,
+            // Keep the cookie scoped to the current host so local installs and custom domains work.
+            Secure = HttpContext.Request.IsHttps,
+            HttpOnly = true,
             Expires = DateTimeOffset.Now.Add(TimeSpan.FromDays(364)),
             IsEssential = true,
             Path = "/",
