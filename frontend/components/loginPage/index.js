@@ -95,7 +95,7 @@ const useStyles = createUseStyles({
     },
 });
 
-const Login = () => {
+const Login = ({ fullScreen = false }) => {
     const s = useStyles();
     const [screen, setScreen] = useState("welcome");
 
@@ -103,7 +103,7 @@ const Login = () => {
         window.location.href = "/auth/application";
     };
 
-    return <main className={s.root}>
+    return <main className={s.root} style={fullScreen ? { minHeight: "100vh" } : undefined}>
         <div className={s.stage}>
             {screen === "welcome" ? <>
                 <div className={s.logo}>RELUX</div>
