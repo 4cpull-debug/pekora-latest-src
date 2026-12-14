@@ -24,15 +24,16 @@ Relux is a community revival project built from this codebase. This repository i
 
 1. Clone the repository and open a terminal in its root folder.
 2. Configure PostgreSQL and Redis. Create the database and credentials required by the website.
-3. In `Roblox/Roblox.Website/`, copy `appsettings.example.json` to `appsettings.json` (if the example file is present) and fill in the database, Redis, asset paths, and other required settings. Never commit secrets or production credentials.
-4. In `frontend/`, run `run.bat`. On first launch it copies `config.example.json` to `config.json` and installs npm dependencies if needed.
-5. Edit `frontend/config.json` to match your local website/API address and deployment configuration. The example uses localhost defaults; adjust ports if your API listens elsewhere. Keep `proxyEnabled` set to `true` for browser access so the Next.js same-origin proxy can forward the backend session cookie when the API runs on a different port.
-6. In a separate terminal, start the website API:
+3. In `Roblox/Roblox.Website/`, copy `appsettings.example.json` to `appsettings.json` and `game-servers.example.json` to `game-servers.json`. Edit the database connection string, Redis address, local data directories, package asset IDs, and any integrations you plan to use. The example contains local-only placeholder secrets; replace them before exposing the site to a network. Never commit `appsettings.json` or production credentials.
+4. Create the directories named under `Directories` in `appsettings.json` (including `Public/css/roblox`, `Public/js`, `Public/UnsecuredContent`, and `Public/img`) before starting the website. Ensure the asset, storage, thumbnail, and group-icon directories are writable by the website process.
+5. In `frontend/`, run `run.bat`. On first launch it copies `config.example.json` to `config.json` and installs npm dependencies if needed.
+6. Edit `frontend/config.json` to match your local website/API address and deployment configuration. The example uses localhost defaults; adjust ports if your API listens elsewhere. Keep `proxyEnabled` set to `true` for browser access so the Next.js same-origin proxy can forward the backend session cookie when the API runs on a different port.
+7. In a separate terminal, start the website API:
    ```bat
    cd Roblox\Roblox.Website
    dotnet run
    ```
-7. Once the database, Redis, website settings, and frontend API settings are correct, open the local frontend address printed by Next.js (normally `http://localhost:3000`).
+8. Once the database, Redis, website settings, and frontend API settings are correct, open the local frontend address printed by Next.js (normally `http://localhost:3000`).
 
 The root `run.bat` starts both the frontend and website API. The API still needs its local settings and backing services configured first; the launcher cannot provision PostgreSQL/Redis or create credentials automatically.
 
@@ -98,4 +99,4 @@ Add the four optional arrays to the website's `appsettings.json` (or the configu
 }
 ```
 
-Replace the example numbers with real catalog asset IDs you are authorized to use. The first two lists assign owned starter items; the avatar lists are passed to the avatar renderer. If a gender-specific list is empty or omitted, the existing `SignupAssetIds` / `SignupAvatarAssetIds` list is used as a backwards-compatible fallback. No catalog IDs are bundled by default. Existing body colors are unchanged until Relux has confirmed body-color presets for each style.
+Replace the `0` package IDs in the example configuration and any example numbers with real catalog asset IDs you are authorized to use. The first two lists assign owned starter items; the avatar lists are passed to the avatar renderer. If a gender-specific list is empty or omitted, the existing `SignupAssetIds` / `SignupAvatarAssetIds` list is used as a backwards-compatible fallback. No catalog IDs are bundled by default. Existing body colors are unchanged until Relux has confirmed body-color presets for each style.
