@@ -95,5 +95,10 @@ public static class Configuration
         }
     }
 
+    // Optional avatar-rendering asset lists for each signup style.
+    // Empty lists preserve the legacy shared SignupAvatarAssetIds behavior.
+    public static IEnumerable<long> SignupGirlAvatarAssetIds { get; set; } = Array.Empty<long>();
+    public static IEnumerable<long> SignupBoyAvatarAssetIds { get; set; } = Array.Empty<long>();
+
     public static string GameServerDomain => "pekora.zip"; // set to your game server's domain
 }
