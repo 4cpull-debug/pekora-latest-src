@@ -69,7 +69,8 @@ public class Login : RobloxPageModel
         });
         HttpContext.Response.Cookies.Append(Middleware.SessionMiddleware.CookieName, sessionCookie, new CookieOptions()
         {
-            Secure = true,
+            // Match the request scheme so local HTTP installations can keep their session cookie.
+            Secure = HttpContext.Request.IsHttps,
             Expires = DateTimeOffset.Now.Add(TimeSpan.FromDays(364)),
             IsEssential = true,
             HttpOnly = true,
