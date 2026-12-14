@@ -376,7 +376,8 @@ public class Application : RobloxPageModel
                 IsEssential = true,
                 Path = "/",
                 MaxAge = TimeSpan.FromDays(30),
-                Secure = true,
+                Secure = HttpContext.Request.IsHttps,
+                SameSite = SameSiteMode.Lax,
             });
 
             application = await services.users.GetApplicationById(applicationId);
