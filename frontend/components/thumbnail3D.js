@@ -125,7 +125,7 @@ export class Thumbnail3DHandler {
                             const info = materials.materialsInfo[materialName];
                             for (const key in info) {
                                 if (key.startsWith('map_')) {
-                                    const texId = materialName.match(/Player\\d+/)?.[0];
+                                    const texId = materialName.match(/Player\d+/)?.[0];
                                     info[key] = texArr.find(tex => tex.includes(`${texId}Tex`)) || "";
                                 }
                             }
