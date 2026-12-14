@@ -108,39 +108,46 @@ export class Thumbnail3DHandler {
         this.directionalLight.castShadow = false;
         this.scene.add(this.directionalLight);
         
-        let mtlLoader = new THREE.MTLLoader();
-        mtlLoader.load(thumbJson.mtl, (materials) => {
-            // Set the textures to the textures in the JSON
-            if (thumbJson.textures.length > 0) {
-                const texArr = thumbJson.textures;
-                for (const materialName in materials.materialsInfo) {
-                    const info = materials.materialsInfo[materialName];
-                    
-                    for (const key in info) {
-                        if (key.startsWith('map_')) {
-                            info[key] = (() => {
-                                const texId = materialName.match(/Player\d+/)?.[0];
-                                return texArr.find(tex => tex.includes(`${texId}Tex`))
-                            })() || "";
+        return new Promise((resolve, reject) => {
+            const fail = (error) => {
+                this.isLoadingThumbnail = false;
+                set3DReady(false);
+                reject(error instanceof Error ? error : new Error("3D avatar model failed to load."));
+            };
+
+            const mtlLoader = new THREE.MTLLoader();
+            mtlLoader.load(thumbJson.mtl, (materials) => {
+                try {
+                    // Set the textures to the textures in the JSON.
+                    if (thumbJson.textures?.length > 0) {
+                        const texArr = thumbJson.textures;
+                        for (const materialName in materials.materialsInfo) {
+                            const info = materials.materialsInfo[materialName];
+                            for (const key in info) {
+                                if (key.startsWith('map_')) {
+                                    const texId = materialName.match(/Player\\d+/)?.[0];
+                                    info[key] = texArr.find(tex => tex.includes(`${texId}Tex`)) || "";
+                                }
+                            }
                         }
                     }
+                    materials.preload();
+
+                    const objLoader = new THREE.OBJLoader();
+                    objLoader.setMaterials(materials);
+                    objLoader.load(thumbJson.obj, (object) => {
+                        object.scale.set(1, 1, 1);
+                        this.scene.add(object);
+                        set3DReady(true);
+                        this.isLoadingThumbnail = false;
+                        this.isStopping = false;
+                        this.Run();
+                        resolve(object);
+                    }, undefined, fail);
+                } catch (error) {
+                    fail(error);
                 }
-            }
-            materials.preload();
-            
-            // Now load in the meshes
-            let objLoader = new THREE.OBJLoader();
-            objLoader.setMaterials(materials);
-            objLoader.load(thumbJson.obj, (object) => {
-                object.scale.set(1, 1, 1);
-                this.scene.add(object);
-                
-                // Now render the scene, start the rendering loop
-                set3DReady(true);
-                this.isLoadingThumbnail = false;
-                this.isStopping = false; // band-aid fix, should be looked at when isStopped is assigned
-                this.Run();
-            });
+            }, undefined, fail);
         });
     }
     
