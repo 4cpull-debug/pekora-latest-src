@@ -22,14 +22,22 @@ const isScriptReady = (src) => {
 
 const loadScript = (src) => new Promise((resolve, reject) => {
   if (isScriptReady(src)) return resolve();
-  const existing = document.querySelector('script[data-relux3d="' + src + '"]');
-  if (existing?.dataset.loaded === "true") return resolve();
+  let existing = document.querySelector('script[data-relux3d="' + src + '"]');
+  if (existing?.dataset.failed === "true" || (existing?.dataset.loaded === "true" && !isScriptReady(src))) {
+    existing.remove();
+    existing = null;
+  }
+  if (isScriptReady(src)) return resolve();
   const script = existing || document.createElement("script");
   const done = () => {
     script.dataset.loaded = "true";
+    delete script.dataset.failed;
     resolve();
   };
-  const fail = () => reject(new Error("Could not load " + src));
+  const fail = () => {
+    script.dataset.failed = "true";
+    reject(new Error("Could not load " + src));
+  };
   script.addEventListener("load", done, { once: true });
   script.addEventListener("error", fail, { once: true });
   if (!existing) {
