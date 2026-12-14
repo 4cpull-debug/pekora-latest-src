@@ -4,9 +4,9 @@ import { login } from "../../../services/auth";
 import useButtonStyles from "../../../styles/buttonStyles";
 import ActionButton from "../../actionButton";
 import getFlag from "../../../lib/getFlag";
-import GetCookie from "./getCookie";
-const loginThroughCookieRequired = getFlag('requireLoginThroughCookie', true);
-import axios from 'axios';
+
+// Username/password login is the supported Relux flow. Cookie-based Roblox login is disabled by default.
+const loginThroughCookieRequired = getFlag('requireLoginThroughCookie', false);
 
 const useStyles = createUseStyles({
     header: {
@@ -29,122 +29,64 @@ const useStyles = createUseStyles({
     }
 });
 
-const sendLoginRequest = async (value) => {
-    let csrf = '';
-    let csrfRetires = 0;
-    while (true) {
-        if (csrfRetires >= 3)
-            throw new Error('Csrf failure after max retries - are cookies enabled?');
-
-        try {
-            return await axios.post('/api/validate-and-add-cookie', {
-                cookie: value,
-            }, {
-                headers: {
-                    'x-csrf-token': csrf,
-                },
-            });
-        }catch(e) {
-            const result = e.response;
-            if (result) {
-                if (result.status === 403 && result.headers['x-csrf-token']) {
-                    csrf = result.headers['x-csrf-token'];
-                    csrfRetires++
-                    continue;
-                }
-            }
-            throw e;
-        }
-
-    }
-}
-
-const LoginArea = props => {
+const LoginArea = () => {
     const buttonStyles = useButtonStyles();
     const s = useStyles();
     const usernameRef = useRef(null);
     const passwordRef = useRef(null);
-    const cookieRef = useRef(null);
     const [locked, setLocked] = useState(false);
     const [feedback, setFeedback] = useState(null);
-    const [showCookieTutorial, setShowCookieTutorial] = useState(false);
 
-    const onLoginClick = e => {
+    const onLoginClick = () => {
         setFeedback(null);
-        if (loginThroughCookieRequired || cookieRef.current.value) {
-            let value = cookieRef.current.value.trim();
-            if (value.startsWith('.ROBLOSECURITY=')) {
-                value = value.slice(15);
-            }
-            if (!value.startsWith('_|WARNING:-DO-NOT-SHARE-THIS.--Sharing-this-will-allow-someone-to-log-in-as-you-and-to-steal-your-ROBUX-and-items.|')) {
-                setFeedback('This cookie does not look valid. It should start with "_|WARNING:-DO-NOT-SHARE".');
-                return;
-            }
-            setLocked(true);
-            sendLoginRequest(value).then(() => {
-                window.location.href = '/home';
-            })
+        if (loginThroughCookieRequired) {
+            setFeedback('Cookie-based login is disabled for Relux. Please use your username and password.');
+            return;
+        }
+
+        const username = usernameRef.current?.value?.trim();
+        const password = passwordRef.current?.value;
+        if (!username || !password) {
+            setFeedback('Enter your username and password.');
             return;
         }
 
         setLocked(true);
-        login({
-            username: usernameRef.current.value,
-            password: passwordRef.current.value,
-        }).then(() => {
-            window.location.href = '/home';
-        }).catch(e => {
-            setFeedback(e.response?.data?.errors[0]?.message || e.message);
-        }).finally(() => {
-            setLocked(false);
-        })
-    }
+        login({ username, password })
+            .then(() => {
+                window.location.href = '/home';
+            })
+            .catch(e => {
+                setFeedback(e.response?.data?.errors?.[0]?.message || e.message || 'Sign in failed. Please try again.');
+            })
+            .finally(() => {
+                setLocked(false);
+            });
+    };
 
     return <div className='row'>
-        {
-            showCookieTutorial ? <GetCookie setVisible={setShowCookieTutorial} /> : null
-        }
         <div className='col-12'>
             <h1 className={s.header}>Sign In to Relux</h1>
-            {feedback && <p className='mb-2 mt-1 text-danger'>{feedback}</p>}
+            {feedback && <p className='mb-2 mt-1 text-danger' role='alert'>{feedback}</p>}
         </div>
         <div className='col-12'>
-            <div className={'ms-4 me-4 ' + s.loginWrapper + ' ' + (loginThroughCookieRequired ? s.loginWrapperCookie : '')}>
-                {
-                    loginThroughCookieRequired ? <>
-                        <div>
-                            <p className='fw-bold me-4 mb-0'>.ROBLOSECURITY Cookie:</p>
-                            <p className='mb-2'>
-                                <a href='#' className='fst-italic' onClick={e => {
-                                    e.preventDefault();
-                                    setShowCookieTutorial(true);
-                                }}>
-                                    How do I get this?
-                                </a>
-                            </p>
-                        </div>
-                        <div>
-                            <textarea disabled={locked} rows={7} className='w-100' ref={cookieRef} />
-                        </div>
-                    </> : <>
-                        <div>
-                            <div className={s.inputLabel}>
-                                <p className='fw-bold me-4'>Username:</p>
-                            </div>
-                            <div className={s.input}>
-                                <input disabled={locked} type='text' className='w-100' ref={usernameRef}></input>
-                            </div>
-                        </div>
-                        <div className='mt-2'>
-                            <div className={s.inputLabel}>
-                                <p className='fw-bold me-4'>Password:</p>
-                            </div>
-                            <div className={s.input}>
-                                <input disabled={locked} type='password' className='w-100' ref={passwordRef}></input>
-                            </div>
-                        </div>
-                    </>
-                }
+            <div className={'ms-4 me-4 ' + s.loginWrapper}>
+                <div>
+                    <div className={s.inputLabel}>
+                        <label className='fw-bold me-4' htmlFor='relux-username'>Username:</label>
+                    </div>
+                    <div className={s.input}>
+                        <input id='relux-username' disabled={locked} type='text' autoComplete='username' className='w-100' ref={usernameRef} />
+                    </div>
+                </div>
+                <div className='mt-2'>
+                    <div className={s.inputLabel}>
+                        <label className='fw-bold me-4' htmlFor='relux-password'>Password:</label>
+                    </div>
+                    <div className={s.input}>
+                        <input id='relux-password' disabled={locked} type='password' autoComplete='current-password' className='w-100' ref={passwordRef} onKeyDown={e => { if (e.key === 'Enter') onLoginClick(); }} />
+                    </div>
+                </div>
                 <div className='mt-2'>
                     <div className={s.signInButtonWrapper}>
                         <ActionButton disabled={locked} label='Sign In' className={buttonStyles.continueButton} onClick={onLoginClick}></ActionButton>
@@ -152,8 +94,7 @@ const LoginArea = props => {
                 </div>
             </div>
         </div>
-
-    </div>
-}
+    </div>;
+};
 
 export default LoginArea;
