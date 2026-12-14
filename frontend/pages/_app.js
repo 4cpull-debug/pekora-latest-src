@@ -1,7 +1,7 @@
 import '../styles/globals.css';
 import '../styles/helpers/textHelpers.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
-// Roblox CSS
+// Legacy site styles
 import '../styles/roblox/icons.css';
 import Navbar from '../components/navbar';
 import React, {useEffect} from 'react';
@@ -21,23 +21,7 @@ import FeedbackStore from "../stores/feedback";
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime.js'
 
-if (typeof window !== 'undefined') {
-    console.log(String.raw`
-      _______      _________      _____       ______     _
-     / _____ \\    |____ ____|    / ___ \\     | ____ \\   | |
-    / /     \\_\\       | |       / /   \\ \\    | |   \\ \\  | |
-    | |               | |      / /     \\ \\   | |   | |  | |
-    \\ \\______         | |      | |     | |   | |___/ /  | |
-     \\______ \\        | |      | |     | |   |  ____/   | |
-            \\ \\       | |      | |     | |   | |        | |
-     _      | |       | |       \\ \\     / /   | |        |_|
-    \\ \\_____/ /       | |        \\ \\___/ /    | |         _
-     \\_______/        |_|         \\_____/     |_|        |_|
-
-     Keep your account safe! Do not paste any text here.`);
-}
-
-function RobloxApp({Component, pageProps}) {
+function ReluxApp({Component, pageProps}) {
     const isChristmas = false
     useEffect(() => {
         dayjs.extend(relativeTime);
@@ -86,4 +70,4 @@ function RobloxApp({Component, pageProps}) {
     </div>
 }
 
-export default RobloxApp;
+export default ReluxApp;
