@@ -1283,7 +1283,16 @@ public class UsersService : ServiceBase, IService
                 left_leg_color_id = 102,
             });
 
-            foreach (var id in Roblox.Configuration.SignupAssetIds)
+            // Use the selected signup style's starter assets when configured.
+            // Keep the legacy shared list as a backwards-compatible fallback.
+            var genderSignupAssets = (gender == Gender.Female
+                ? Roblox.Configuration.SignupGirlAssetIds
+                : Roblox.Configuration.SignupBoyAssetIds).ToArray();
+            var signupAssets = genderSignupAssets.Length > 0
+                ? genderSignupAssets
+                : Roblox.Configuration.SignupAssetIds;
+
+            foreach (var id in signupAssets)
             {
                 await CreateUserAsset(userId, id);
             }
