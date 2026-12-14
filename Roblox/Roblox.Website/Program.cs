@@ -73,6 +73,16 @@ var assetIdsStart = configuration.GetSection("SignupAssetIds").GetChildren().Sel
 Roblox.Configuration.SignupAssetIds = assetIdsStart;
 Roblox.Configuration.SignupAvatarAssetIds =
     configuration.GetSection("SignupAvatarAssetIds").GetChildren().Select(c => long.Parse(c.Value!));
+// Optional Girl/Boy starter outfits and renderer assets. Missing sections become empty
+// lists, allowing UsersService to retain the legacy shared-list fallback.
+Roblox.Configuration.SignupGirlAssetIds =
+    configuration.GetSection("SignupGirlAssetIds").GetChildren().Select(c => long.Parse(c.Value!)).ToArray();
+Roblox.Configuration.SignupBoyAssetIds =
+    configuration.GetSection("SignupBoyAssetIds").GetChildren().Select(c => long.Parse(c.Value!)).ToArray();
+Roblox.Configuration.SignupGirlAvatarAssetIds =
+    configuration.GetSection("SignupGirlAvatarAssetIds").GetChildren().Select(c => long.Parse(c.Value!)).ToArray();
+Roblox.Configuration.SignupBoyAvatarAssetIds =
+    configuration.GetSection("SignupBoyAvatarAssetIds").GetChildren().Select(c => long.Parse(c.Value!)).ToArray();
 #if DEBUG
 Roblox.Configuration.RobloxAppPrefix = "rbxeconsimdev:";
 #endif
