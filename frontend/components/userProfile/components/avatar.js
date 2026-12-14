@@ -1,24 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createUseStyles } from "react-jss"
 import { getAvatar } from "../../../services/avatar";
 import { getItemUrl } from "../../../services/catalog";
 import ItemImage from "../../itemImage";
-import PlayerImage from "../../playerImage"
+import PlayerImage3D from "../../playerImage3D"
 import Subtitle from "./subtitle"
 import Link from "../../link";
 import { getAssetRestrictions } from "../../../services/develop";
-import { Thumbnail3DHandler } from "../../thumbnail3D";
-import UserProfileStore from "../stores/UserProfileStore";
-import ActionButton from "../../actionButton";
-import useButtonStyles from "../../../styles/buttonStyles";
-import FeedbackStore from "../../../stores/feedback";
-import { FeedbackType } from "../../../models/feedback";
 
 const useAvatarStyles = createUseStyles({
     avatarImageWrapper: {
-        maxWidth: '300px',
+        maxWidth: '420px',
+        minHeight: '352px',
         margin: '0 auto',
-        display: 'block',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     assetContainerCard: {
         background: '#3b7599',
@@ -79,22 +76,12 @@ const useAvatarStyles = createUseStyles({
 
 const Avatar = props => {
     const s = useAvatarStyles();
-    const buttonStyles = useButtonStyles();
     const { userId } = props;
     const assetsLimit = 8;
     const [assets, setAssets] = useState(null);
     const [selectedAssets, setSelectedAssets] = useState(null);
     const [assetPages, setAssetPages] = useState(1);
     const [assetPage, setAssetPage] = useState(1);
-    
-    const store = UserProfileStore.useContainer();
-    const feedback = FeedbackStore.useContainer();
-    
-    const [thumbType, setThumbType] = useState(0);
-    const [is3DReady, set3DReady] = useState(false);
-    /** @type RefObject<HTMLElement> */
-    const canvasParentRef = useRef(null);
-    const [thumb3D, setThumb3D] = useState(new Thumbnail3DHandler());
     
     useEffect(async () => {
         let avatar = await getAvatar({ userId });
@@ -146,23 +133,8 @@ const Avatar = props => {
         </div>
         <div className='col-12 col-lg-6 pe-0'>
             <div className={'card ' + s.avatarImageCard}>
-                <div className={s.avatarImageWrapper} ref={canvasParentRef}>
-                    <PlayerImage id={userId} invisible={thumbType === 1} />
-                    {
-                        thumbType === 1 && !is3DReady ?
-                        <div className={s.avatarImageSpinner}>
-                            <span className="spinner" style={{ height: "100%", backgroundSize: "auto 36px" }}/>
-                        </div>
-                        : null
-                    }
-                </div>
-                <div className={s.thumbnail3DButtonContainer}>
-                    <ActionButton
-                        label={thumbType === 1 ? "2D" : "3D"}
-                        buttonStyle={buttonStyles.newCancelButton}
-                        className={s.thumbnail3DButton}
-                        onClick={() => setThumbType(thumbType === 1 ? 0 : 1)}
-                    />
+                <div className={s.avatarImageWrapper}>
+                    <PlayerImage3D userId={userId} />
                 </div>
             </div>
         </div>
