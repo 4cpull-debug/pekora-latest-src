@@ -81,7 +81,6 @@ const LoginArea = props => {
                 return;
             }
             setLocked(true);
-            // We use an api instead of document.cookie so that it can be httponly
             sendLoginRequest(value).then(() => {
                 window.location.href = '/home';
             })
@@ -106,7 +105,7 @@ const LoginArea = props => {
             showCookieTutorial ? <GetCookie setVisible={setShowCookieTutorial} /> : null
         }
         <div className='col-12'>
-            <h1 className={s.header}>Login to Pekora</h1>
+            <h1 className={s.header}>Sign In to Relux</h1>
             {feedback && <p className='mb-2 mt-1 text-danger'>{feedback}</p>}
         </div>
         <div className='col-12'>
