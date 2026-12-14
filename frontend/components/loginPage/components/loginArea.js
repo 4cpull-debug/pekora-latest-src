@@ -3,11 +3,6 @@ import { createUseStyles } from "react-jss";
 import { login } from "../../../services/auth";
 import useButtonStyles from "../../../styles/buttonStyles";
 import ActionButton from "../../actionButton";
-import getFlag from "../../../lib/getFlag";
-
-// Username/password login is the supported Relux flow. Cookie-based Roblox login is disabled by default.
-const loginThroughCookieRequired = getFlag('requireLoginThroughCookie', false);
-
 const useStyles = createUseStyles({
     header: {
         fontSize: '35px',
@@ -39,11 +34,6 @@ const LoginArea = () => {
 
     const onLoginClick = () => {
         setFeedback(null);
-        if (loginThroughCookieRequired) {
-            setFeedback('Cookie-based login is disabled for Relux. Please use your username and password.');
-            return;
-        }
-
         const username = usernameRef.current?.value?.trim();
         const password = passwordRef.current?.value;
         if (!username || !password) {
