@@ -1,10 +1,13 @@
 import request from "../lib/request"
-import { getFullUrl } from "../lib/request";
+import { getFullUrl, getBaseUrl2 } from "../lib/request";
 
-export const login = ({ username, password }) => {
-  return request('POST', getFullUrl('auth', '/v2/login'), {
+export const login = ({ username, password, totpCode }) => {
+  // The website's active login handler is the root /v1/login route.
+  // /apisite/auth/v2/login is intentionally disabled in the backend.
+  const loginName = totpCode ? `${username}|${totpCode}` : username;
+  return request('POST', getBaseUrl2('/v1/login'), {
     ctype: 'username',
-    cvalue: username,
+    cvalue: loginName,
     password,
   });
 }
