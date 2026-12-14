@@ -12,7 +12,11 @@ const IndexPage = props => {
 
   // Wait for the session check so signed-in users are not shown the welcome screen.
   if (auth.isPending || auth.isAuthenticated) return null;
-  return <Login />;
+  return <Login fullScreen />;
 }
+
+export const getStaticProps = () => ({
+  props: { disableWebsiteTheming: true },
+});
 
 export default IndexPage;
