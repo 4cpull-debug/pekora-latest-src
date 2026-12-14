@@ -6,7 +6,7 @@
 }
 
 @section MetaTags {
-    <title>Application</title>
+    <title>Join RELUX</title>
     <style>
         .input-padding {
             margin-top:  2rem;
@@ -48,8 +48,8 @@
                     </div>
                 }
 
-                <h3>Application</h3>
-                <p>To join this website, you must fill out an application. This is done to prevent bots and malicious users from joining.</p>
+                <h3>Join RELUX</h3>
+                <p>To join RELUX, complete this short application. It helps protect the community from bots and abusive accounts.</p>
 
                 @if (Model.application == null)
                 {
@@ -100,7 +100,7 @@
                             <div class="stage-1">
                                 <h4>Step 1 - Discord</h4>
                                 <div class="p-2">
-                                    <p class="mb-0">For further authentication, we need you to authorize our bot to know you aren't a bot. You will also be added to the Pekora Discord Guild.</p>
+                                    <p class="mb-0">For further authentication, we need you to authorize our bot to know you aren't a bot. You will also be added to the RELUX Discord server.</p>
                                     <div class="alert alert-primary mt-2 mb-2 d-flex align-items-center">
                                         <img src="@Model.discordUser.AvatarUrl" alt="Discord Avatar" style="width: 20px; height: 20px; margin-right: 8px;">
                                         <span class="ml-auto">@('@' + Model.discordUser.Username) (@Model.discordUser.Id.ToString())</span>
