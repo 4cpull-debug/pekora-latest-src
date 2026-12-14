@@ -2,7 +2,7 @@ import { useEffect } from "react"
 import AuthenticationStore from "../stores/authentication";
 import Login from "../components/loginPage";
 
-const IndexPage = props => {
+const IndexPage = () => {
   const auth = AuthenticationStore.useContainer();
   useEffect(() => {
     if (auth.isAuthenticated) {
