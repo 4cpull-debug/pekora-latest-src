@@ -43,7 +43,7 @@ public class ApplicationCheck : RobloxPageModel
             IsEssential = true,
             Path = "/",
             MaxAge = TimeSpan.FromDays(30),
-            Secure = true,
+            Secure = HttpContext.Request.IsHttps,
         });
         return new RedirectResult("/auth/application");
     }
