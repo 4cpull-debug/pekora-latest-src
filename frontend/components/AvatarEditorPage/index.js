@@ -178,6 +178,7 @@ const useStyles = createUseStyles({
 function AvatarEditor() {
     const s = useStyles();
     const buttonStyles = useButtonStyles();
+    const router = useRouter();
     const auth = AuthenticationStore.useContainer();
     const store = AvatarInfoStore.useContainer();
     const page = AvatarPageStore.useContainer();
@@ -289,7 +290,6 @@ function AvatarEditor() {
                 <span>Explore the catalog to find more clothes!</span>
                 <ActionButton label="Get More" className={s.moreBut} buttonStyle={buttonStyles.newBuyButton}
                               onClick={() => {
-                                  const router = useRouter();
                                   router.push("/catalog").then();
                               }}/>
             </div>
