@@ -5,6 +5,7 @@ on:
     branches: [ "main", "relux-development" ]
   pull_request:
     branches: [ "main", "relux-development" ]
+  workflow_dispatch:
 
 jobs:
   dotnet:
