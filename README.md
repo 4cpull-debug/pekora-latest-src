@@ -87,4 +87,15 @@ The signup flow accepts exactly **Girl** and **Boy**. To give each choice its ow
 - `SignupGirlAvatarAssetIds`: assets passed to the avatar renderer for Girl accounts.
 - `SignupBoyAvatarAssetIds`: assets passed to the avatar renderer for Boy accounts.
 
-If a gender-specific list is empty or omitted, the existing `SignupAssetIds` / `SignupAvatarAssetIds` list is used as a backwards-compatible fallback. No catalog IDs are bundled by default; configure IDs for assets you are authorized to use. Existing body colors are unchanged until Relux has confirmed body-color presets for each style.
+Add the four optional arrays to the website's `appsettings.json` (or the configuration provider used by your deployment), for example:
+
+```json
+{
+  "SignupGirlAssetIds": [123456, 234567],
+  "SignupBoyAssetIds": [345678, 456789],
+  "SignupGirlAvatarAssetIds": [123456, 234567],
+  "SignupBoyAvatarAssetIds": [345678, 456789]
+}
+```
+
+Replace the example numbers with real catalog asset IDs you are authorized to use. The first two lists assign owned starter items; the avatar lists are passed to the avatar renderer. If a gender-specific list is empty or omitted, the existing `SignupAssetIds` / `SignupAvatarAssetIds` list is used as a backwards-compatible fallback. No catalog IDs are bundled by default. Existing body colors are unchanged until Relux has confirmed body-color presets for each style.
