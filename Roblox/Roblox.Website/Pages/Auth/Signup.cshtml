@@ -5,10 +5,84 @@
     Layout = "Shared/_Layout";
     var htmlClassNames = "col-12 col-md-6 offset-md-3 col-lg-4 offset-lg-4";
 }
-<div class="container mt-4">
+@section MetaTags {
+    <title>Join RELUX</title>
+    <style>
+        .relux-signup-shell {
+            max-width: 520px;
+            margin: 2rem auto;
+        }
+        .relux-signup-card {
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 14px;
+            padding: clamp(1.25rem, 4vw, 2rem);
+            background: linear-gradient(155deg, #1d2738 0%, #111722 72%);
+            box-shadow: 0 18px 55px rgba(0,0,0,.35);
+        }
+        .relux-signup-logo {
+            color: #fff;
+            font-size: 2.15rem;
+            font-weight: 900;
+            letter-spacing: .12em;
+        }
+        .relux-signup-card .form-control {
+            min-height: 46px;
+            border-color: rgba(255,255,255,.18);
+            background: #0c1320;
+            color: #fff;
+        }
+        .relux-signup-card .form-control:focus {
+            border-color: #8bbcff;
+            box-shadow: 0 0 0 .2rem rgba(139,188,255,.16);
+        }
+        .relux-gender-choices {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 1.25rem;
+        }
+        .relux-gender-option {
+            position: relative;
+            display: block;
+            cursor: pointer;
+        }
+        .relux-gender-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .relux-gender-option span {
+            display: flex;
+            min-height: 58px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 8px;
+            background: #0c1320;
+            color: #e8edf5;
+            font-weight: 700;
+            transition: border-color .15s ease, background .15s ease;
+        }
+        .relux-gender-option input:checked + span {
+            border-color: #8bbcff;
+            background: rgba(73,132,205,.2);
+            color: #fff;
+            box-shadow: 0 0 0 2px rgba(139,188,255,.12);
+        }
+        .relux-gender-option input:focus-visible + span {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
+        }
+        .relux-signup-submit {
+            min-height: 48px;
+            font-weight: 700;
+        }
+    </style>
+}
+<div class="container mt-4 relux-signup-shell">
     <div class="row">
         <div class="@htmlClassNames">
-            <div class="card card-body bg-dark text-light">
+            <div class="card card-body bg-dark text-light relux-signup-card">
                 <div class="text-center mb-3">
                     <div class="fw-bold" style="font-size: 2rem; letter-spacing: .12em;">RELUX</div>
                     <h2 class="mt-2">Create your account</h2>
@@ -41,13 +115,21 @@
                     <input disabled="@Model.signupDisabled" required minlength="3" maxlength="20" autocomplete="username" id="relux-username" type="text" placeholder="Choose a username" name="username" value="@Model.username" class="form-control mb-3"/>
                     <label for="relux-password" class="form-label">Password</label>
                     <input disabled="@Model.signupDisabled" required autocomplete="new-password" id="relux-password" type="password" placeholder="Create a password" name="password" class="form-control mb-3"/>
-                    <label for="gender" class="form-label">Choose your avatar style</label>
-                    <select disabled="@Model.signupDisabled" id="gender" name="gender" class="form-select mb-3">
-                        <option value="girl" selected="@(Model.gender == "girl")">Girl</option>
-                        <option value="boy" selected="@(Model.gender == "boy")">Boy</option>
-                    </select>
+                    <fieldset class="mb-3">
+                        <legend class="form-label fs-6 mb-2">Choose your avatar style</legend>
+                        <div class="relux-gender-choices">
+                            <label class="relux-gender-option">
+                                <input disabled="@Model.signupDisabled" type="radio" name="gender" value="girl" required @(Model.gender == "girl" ? "checked" : "") />
+                                <span>Girl</span>
+                            </label>
+                            <label class="relux-gender-option">
+                                <input disabled="@Model.signupDisabled" type="radio" name="gender" value="boy" required @(Model.gender == "boy" ? "checked" : "") />
+                                <span>Boy</span>
+                            </label>
+                        </div>
+                    </fieldset>
                     @Html.AntiForgeryToken()
-                    <button disabled="@Model.signupDisabled" class="btn btn-primary w-100 mt-2" type="submit" id="signup-submit">Create Account</button>
+                    <button disabled="@Model.signupDisabled" class="btn btn-primary w-100 mt-2 relux-signup-submit" type="submit" id="signup-submit">Create Account</button>
                 </form>
             </div>
         </div>
