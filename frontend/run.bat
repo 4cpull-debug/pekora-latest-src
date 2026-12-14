@@ -1,2 +1,9 @@
-cd C:\goober\prjx-frontend-patches\Project-X-V2\2016-roblox-main
-npm run start
+@echo off
+setlocal
+cd /d "%~dp0"
+if not exist "node_modules" (
+    echo Dependencies are missing. Run npm install first.
+    pause
+    exit /b 1
+)
+npm run dev
