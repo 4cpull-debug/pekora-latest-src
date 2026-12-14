@@ -1305,7 +1305,13 @@ public class UsersService : ServiceBase, IService
         // Render outside transaction to prevent deadlock/unnecessary locks
 #if !DEBUG
         using var av = ServiceProvider.GetOrCreate<AvatarService>();
-        await av.RedrawAvatar(result.userId, Roblox.Configuration.SignupAvatarAssetIds);
+        var genderAvatarAssets = (gender == Gender.Female
+            ? Roblox.Configuration.SignupGirlAvatarAssetIds
+            : Roblox.Configuration.SignupBoyAvatarAssetIds).ToArray();
+        var avatarAssets = genderAvatarAssets.Length > 0
+            ? genderAvatarAssets
+            : Roblox.Configuration.SignupAvatarAssetIds;
+        await av.RedrawAvatar(result.userId, avatarAssets);
 #endif
         return result;
     }
