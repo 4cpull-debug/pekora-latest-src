@@ -42,8 +42,15 @@ const PlayerImage3D = ({ userId, fallbackUrl, name }) => {
         for (const src of scriptFiles) await loadScript(src);
         if (cancelled || !window.THREE) return;
 
-        const entries = await multiGetUserThumbnails3D({ userIds: [userId], size: "420x420", format: "png" });
-        const entry = entries?.find(item => Number(item.targetId) === Number(userId) && item.imageUrl);
+        let entry = null;
+        for (let attempt = 0; attempt < 10 && !entry; attempt++) {
+          const entries = await multiGetUserThumbnails3D({ userIds: [userId], size: "420x420", format: "png" });
+          entry = entries?.find(item => Number(item.targetId) === Number(userId) && item.state === "Completed" && item.imageUrl);
+          if (!entry && attempt < 9) {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+          if (cancelled) return;
+        }
         if (!entry?.imageUrl) return;
 
         const response = await fetch(entry.imageUrl.startsWith("http") ? entry.imageUrl : getBaseUrl() + entry.imageUrl);
