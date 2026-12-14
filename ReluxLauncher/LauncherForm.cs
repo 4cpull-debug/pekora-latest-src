@@ -119,7 +119,7 @@ internal sealed class LauncherForm : Form
                 StartInfo = new ProcessStartInfo
                 {
                     FileName = "cmd.exe",
-                    Arguments = $"/c \"{script}\"",
+                    Arguments = $"/k \"{script}\"",
                     WorkingDirectory = _folder.Text,
                     UseShellExecute = false,
                     CreateNoWindow = false,
