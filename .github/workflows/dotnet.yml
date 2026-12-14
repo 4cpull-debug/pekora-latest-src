@@ -1,5 +1,4 @@
-# This workflow builds the Relux .NET solution.
-name: .NET
+name: Relux build checks
 
 on:
   push:
@@ -8,15 +7,35 @@ on:
     branches: [ "main", "relux-development" ]
 
 jobs:
-  build:
+  dotnet:
+    name: Website and API (.NET 8)
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v4
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: 8.0.x
-    - name: Restore dependencies
-      run: dotnet restore Roblox\\Roblox.sln
-    - name: Build
-      run: dotnet build Roblox\\Roblox.sln --no-restore
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore Roblox\Roblox.sln
+      - name: Build
+        run: dotnet build Roblox\Roblox.sln --configuration Release --no-restore
+
+  frontend:
+    name: Frontend (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Create local config
+        run: cp config.example.json config.json
+      - name: Install dependencies
+        run: npm install
+      - name: Build frontend
+        run: npm run build
