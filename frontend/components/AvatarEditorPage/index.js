@@ -258,10 +258,18 @@ function AvatarEditor() {
     }, [store.isRendering]);
     
     useEffect(async () => {
-        if (store.isRendering || page.thumbnailType !== 1 || !store.avThumb3D) {
-            await thumbnail3D.current.Stop();
-        } else if (page.thumbnailType === 1 && !thumbnail3D.current.isLoadingThumbnail) {
-            await thumbnail3D.current.LoadThumbnail(store.avThumb3D, canvasParentRef.current, set3DReady);
+        try {
+            if (store.isRendering || page.thumbnailType !== 1 || !store.avThumb3D) {
+                await thumbnail3D.current.Stop();
+                set3DReady(false);
+            } else if (page.thumbnailType === 1 && !thumbnail3D.current.isLoadingThumbnail) {
+                await thumbnail3D.current.LoadThumbnail(store.avThumb3D, canvasParentRef.current, set3DReady);
+            }
+        } catch (error) {
+            // Keep the editor usable when the 3D service is unavailable.
+            // The existing 2D avatar thumbnail remains the fallback.
+            console.warn("Relux 3D avatar preview unavailable; using the standard avatar thumbnail.", error);
+            set3DReady(false);
         }
     }, [store.avThumb3D, page.thumbnailType, canvasParentRef.current, store.isRendering]);
     
