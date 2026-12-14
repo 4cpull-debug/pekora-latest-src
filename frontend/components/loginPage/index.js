@@ -100,7 +100,7 @@ const Login = () => {
     const [screen, setScreen] = useState("welcome");
 
     const startSignup = () => {
-        window.location.href = "/account/signupredir";
+        window.location.href = "/auth/application";
     };
 
     return <main className={s.root}>
