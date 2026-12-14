@@ -61,7 +61,7 @@ function ReluxApp({Component, pageProps}) {
                         <NextNProgress options={{showSpinner: true}} color='var(--primary-color)' height={4}/> : null}
                     <ThumbnailStore.Provider>
                         <Component {...pageProps} />
-                        <Chat/>
+                        {pageProps.disableWebsiteTheming ? null : <Chat/>}
                     </ThumbnailStore.Provider>
                 </MainWrapper>
             </FeedbackStore.Provider>
