@@ -1,2 +1,4 @@
-cd C:\goober\prjx-frontend-patches\Project-X-V2\Roblox\Roblox.Website
+@echo off
+setlocal
+cd /d "%~dp0"
 dotnet run --configuration Release
