@@ -112,7 +112,7 @@ const Login = () => {
                     <button type="button" className={s.secondary} onClick={() => setScreen("signin")}>Sign In</button>
                 </div>
                 <div className={s.legal}>
-                    <a href="/info/terms-of-service">Terms</a> · <a href="/info/privacy">Privacy</a>
+                    <a href="/auth/tos">Terms</a> · <a href="/auth/privacy">Privacy</a>
                 </div>
             </> : <section className={s.panel}>
                 <button type="button" className={s.back} aria-label="Back" onClick={() => setScreen("welcome")}>×</button>
